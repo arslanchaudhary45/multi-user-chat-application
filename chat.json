@@ -1,0 +1,63 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "arslan",
+      "display_name": "Arslan",
+      "salt": "0652a71a646ed064a53cd1a31f23046d",
+      "password_hash": "8b4e67d5796828325db72ef06589ddf40215cf65845c021335d0f63ff6008c44",
+      "created": "2026-11-27T10:00:00"
+    },
+    {
+      "id": 2,
+      "username": "noor",
+      "display_name": "Noor",
+      "salt": "61917b4c33596a59103fabd1ce1d90d2",
+      "password_hash": "4e81077827735e236f34d26888eb3e25317a07e6635e4f668dce236bc0ceae15",
+      "created": "2026-11-27T10:00:00"
+    }
+  ],
+  "conversations": [
+    {
+      "id": 1,
+      "name": "Arslan and Noor",
+      "members": [
+        "arslan",
+        "noor"
+      ],
+      "created": "2026-11-27T10:00:00"
+    },
+    {
+      "id": 2,
+      "name": "General",
+      "members": [
+        "arslan",
+        "noor"
+      ],
+      "created": "2026-11-27T10:00:00"
+    }
+  ],
+  "messages": [
+    {
+      "id": 1,
+      "conversation_id": 1,
+      "sender": "arslan",
+      "text": "Salam Noor!",
+      "sent_at": "2026-11-27T10:00:00"
+    },
+    {
+      "id": 2,
+      "conversation_id": 1,
+      "sender": "noor",
+      "text": "Walaikum salam!",
+      "sent_at": "2026-11-27T10:01:00"
+    },
+    {
+      "id": 3,
+      "conversation_id": 1,
+      "sender": "arslan",
+      "text": "Welcome to our chat app.",
+      "sent_at": "2026-11-27T10:02:00"
+    }
+  ]
+}

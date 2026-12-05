@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+  <h2>{{ conversation.name }}</h2>
+  <p class="help">Members: {{ conversation.members | join(', ') }} &middot; Logged in as <strong>{{ current_user }}</strong> &middot; <a href="{{ url_for('index') }}">Back to conversations</a></p>
+  <p class="help">Live updates: this page polls the server every 2 seconds for new messages (HTTP polling, not websockets).</p>
+  <div id="messages">
+    {% for m in messages %}
+    <p><strong>{{ m.sender }}</strong> <span class="help">{{ m.sent_at }}</span><br>{{ m.text }}</p>
+    {% endfor %}
+    {% if not messages %}
+    <p class="empty" id="no-messages">No messages yet. Say hello below.</p>
+    {% endif %}
+  </div>
+  <form id="send-form" method="post" action="{{ url_for('send', conversation_id=conversation.id) }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="text">Message</label>
+        <input type="text" id="text" name="text" placeholder="Type a message..." required>
+      </div>
+    </div>
+    <button class="btn" type="submit">Send</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var conversationId = {{ conversation.id }};
+  var list = document.getElementById("messages");
+  var form = document.getElementById("send-form");
+  var input = document.getElementById("text");
+  var lastId = {{ messages[-1].id if messages else 0 }};
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function appendMessage(m) {
+    var empty = document.getElementById("no-messages");
+    if (empty) { empty.remove(); }
+    var p = document.createElement("p");
+    p.innerHTML = "<strong>" + escapeHtml(m.sender) + "</strong> " +
+      '<span class="help">' + escapeHtml(m.sent_at) + "</span><br>" +
+      escapeHtml(m.text);
+    list.appendChild(p);
+    lastId = m.id;
+  }
+
+  function poll() {
+    fetch("/api/messages?conversation_id=" + conversationId +
+          "&after_id=" + lastId)
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        (data.messages || []).forEach(appendMessage);
+      })
+      .catch(function () { /* keep polling; next tick retries */ });
+  }
+  setInterval(poll, 2000);
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var text = input.value.trim();
+    if (!text) { return; }
+    fetch(form.action, {
+      method: "POST",
+      headers: {"Accept": "application/json",
+                "Content-Type": "application/x-www-form-urlencoded"},
+      body: "text=" + encodeURIComponent(text)
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (m) {
+        if (m.error) { alert(m.error); return; }
+        input.value = "";
+        if (m.id > lastId) { appendMessage(m); }
+      });
+  });
+})();
+</script>
+{% endblock %}
